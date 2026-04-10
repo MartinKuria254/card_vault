@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}Admin dashboard · Card Vault{% endblock %}
+{% block content %}
+<div class="space-y-10">
+  <div>
+    <h1 class="text-2xl font-bold text-white">Admin dashboard</h1>
+    <p class="mt-2 text-sm text-amber-200/80">
+      <!-- Role enforcement: this template is only rendered from admin_dashboard view protected by @admin_required. -->
+      Full decrypted card fields are shown here for ADMIN operational needs only. Never log or cache these values.
+    </p>
+  </div>
+
+  <div class="grid gap-8 lg:grid-cols-2">
+    <div class="rounded-2xl border border-slate-800 bg-slate-900/40 p-6">
+      <h2 class="text-lg font-semibold text-white">Add customer (no login)</h2>
+      <p class="mt-1 text-sm text-slate-500">For walk-in records; staff can attach cards to this customer.</p>
+      <form method="post" action="{% url 'vault:admin_add_customer' %}" class="mt-4 space-y-4">
+        {% csrf_token %}
+        {% for field in cust_form %}
+          <div>
+            <label class="block text-sm text-slate-300" for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {% if field.errors %}<p class="mt-1 text-sm text-red-400">{{ field.errors.0 }}</p>{% endif %}
+          </div>
+        {% endfor %}
+        <button type="submit" class="rounded-lg bg-sky-500 px-4 py-2 text-sm font-semibold text-slate-900">Save customer</button>
+      </form>
+    </div>
+    <div class="rounded-2xl border border-slate-800 bg-slate-900/40 p-6">
+      <h2 class="text-lg font-semibold text-white">All customers</h2>
+      <ul class="mt-4 max-h-64 space-y-2 overflow-y-auto text-sm text-slate-300">
+        {% for c in customers %}
+          <li class="flex justify-between border-b border-slate-800 py-2">
+            <span>{{ c.name }}</span>
+            <span class="text-slate-500">{{ c.email }}</span>
+          </li>
+        {% empty %}
+          <li class="text-slate-500">No customers yet.</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+
+  <div>
+    <h2 class="text-lg font-semibold text-white">All cards — full decrypt (ADMIN)</h2>
+    <div class="mt-4 grid gap-4 md:grid-cols-2">
+      {% for row in rows %}
+        <div class="rounded-xl border border-amber-900/40 bg-slate-900/60 p-5">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <p class="text-xs text-slate-500">{{ row.card.customer.name }}</p>
+              <p class="mt-2 font-mono text-lg text-amber-200">{{ row.card_number }}</p>
+              <p class="mt-2 text-sm text-slate-400">CVV: <span class="font-mono text-white">{{ row.cvv }}</span> · Expiry: <span class="font-mono text-white">{{ row.expiry }}</span></p>
+            </div>
+            <form method="post" action="{% url 'vault:admin_delete_card' row.card.id %}" onsubmit="return confirm('Delete this card?');">
+              {% csrf_token %}
+              <button type="submit" class="text-xs text-red-400 hover:underline">Delete</button>
+            </form>
+          </div>
+        </div>
+      {% empty %}
+        <p class="text-slate-500">No cards stored.</p>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

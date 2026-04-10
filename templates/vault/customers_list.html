@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Customers · Card Vault{% endblock %}
+{% block content %}
+<div class="space-y-6">
+  <h1 class="text-2xl font-bold text-white">Customers</h1>
+  <p class="text-sm text-slate-400">Email and phone are confidential fields — visible to STAFF/ADMIN for servicing. Card PAN remains masked on the cards page.</p>
+  <div class="overflow-x-auto rounded-xl border border-slate-800">
+    <table class="w-full min-w-[600px] text-left text-sm">
+      <thead class="bg-slate-900 text-slate-400">
+        <tr>
+          <th class="px-4 py-3">Name</th>
+          <th class="px-4 py-3">Email</th>
+          <th class="px-4 py-3">Phone</th>
+          <th class="px-4 py-3">Linked user</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-slate-800 bg-slate-900/40">
+        {% for c in customers %}
+          <tr>
+            <td class="px-4 py-3 font-medium text-white">{{ c.name }}</td>
+            <td class="px-4 py-3 text-slate-300">{{ c.email }}</td>
+            <td class="px-4 py-3 text-slate-300">{{ c.phone }}</td>
+            <td class="px-4 py-3 text-slate-500">{% if c.user %}{{ c.user.username }}{% else %}—{% endif %}</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="4" class="px-4 py-8 text-center text-slate-500">No customers.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

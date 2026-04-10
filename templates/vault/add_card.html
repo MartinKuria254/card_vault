@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Add card · Card Vault{% endblock %}
+{% block content %}
+<div class="mx-auto w-full max-w-lg">
+  <div class="rounded-2xl border border-slate-800 bg-slate-900/40 p-8">
+    <h1 class="text-xl font-bold text-white">Add credit card</h1>
+    <p class="mt-2 text-sm text-slate-400">Card data is encrypted in the application layer before it hits the database. Raw PAN/CVV/expiry are never persisted.</p>
+    <form method="post" class="mt-8 space-y-5">
+      {% csrf_token %}
+      {% for field in form %}
+        <div>
+          {% if field.field.widget.input_type != 'hidden' %}
+            <label class="block text-sm font-medium text-slate-300" for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {% endif %}
+          {{ field }}
+          {% if field.errors %}<p class="mt-1 text-sm text-red-400">{{ field.errors.0 }}</p>{% endif %}
+        </div>
+      {% endfor %}
+      <button type="submit" class="w-full rounded-lg bg-emerald-500 px-4 py-2.5 text-sm font-semibold text-slate-900 hover:bg-emerald-400">Encrypt &amp; save</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

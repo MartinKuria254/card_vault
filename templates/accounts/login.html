@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Login · Card Vault{% endblock %}
+{% block content %}
+<div class="mx-auto w-full max-w-md">
+  <div class="rounded-2xl border border-slate-800 bg-slate-900/50 p-8 shadow-xl">
+    <h1 class="text-2xl font-bold text-white">Customer login</h1>
+    <p class="mt-2 text-sm text-slate-400">Vault users (VIEWER/STAFF/ADMIN) use the same login.</p>
+    <form method="post" action="{% url 'accounts:login' %}" class="mt-8 space-y-5">
+      {% csrf_token %}
+      {% if form.non_field_errors %}
+        <div class="rounded-lg border border-red-500/40 bg-red-950/30 px-3 py-2 text-sm text-red-200">{{ form.non_field_errors.0 }}</div>
+      {% endif %}
+      {% for field in form %}
+        <div>
+          <label for="{{ field.id_for_label }}" class="block text-sm font-medium text-slate-300">{{ field.label }}</label>
+          {{ field }}
+          {% if field.errors %}<p class="mt-1 text-sm text-red-400">{{ field.errors.0 }}</p>{% endif %}
+        </div>
+      {% endfor %}
+      <input type="hidden" name="next" value="{{ next }}">
+      <button type="submit" class="w-full rounded-lg bg-sky-500 px-4 py-2.5 text-sm font-semibold text-slate-900 hover:bg-sky-400">Sign in</button>
+    </form>
+    <p class="mt-6 text-center text-sm text-slate-500"><a class="text-sky-400 hover:underline" href="{% url 'accounts:signup' %}">Create account</a> · <a class="text-sky-400 hover:underline" href="{% url 'accounts:admin_login' %}">Admin login page</a></p>
+  </div>
+</div>
+{% endblock %}

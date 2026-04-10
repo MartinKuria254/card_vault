@@ -1,0 +1,82 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Card Vault{% endblock %}</title>
+  {# Local fonts: keep files under static/font/...; URLs in @font-face are relative to this CSS file. #}
+  <link rel="stylesheet" href="{% static 'font/CabinetGrotesk_Complete/Fonts/WEB/css/cabinet-grotesk.css' %}">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            vault: { 900: '#0f172a', 800: '#1e293b', accent: '#38bdf8' }
+          },
+          fontFamily: {
+            /* Variable font covers weights 100–900 via font-weight utilities */
+            sans: ['CabinetGrotesk-Variable', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="h-full bg-slate-950 font-sans text-slate-100 antialiased">
+  <div class="min-h-full flex flex-col">
+    <header class="border-b border-slate-800 bg-vault-900/80 backdrop-blur">
+      <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-4">
+        <a href="{% url 'accounts:dashboard' %}" class="flex items-center gap-3 text-lg font-semibold tracking-tight text-sky-400">
+          {# Put your file at static/img/logo.png (or .svg) and run collectstatic in production #}
+          <img src="{% static 'img/logo.png' %}" alt="Card Vault logo" class="h-9 w-auto max-w-[160px] object-contain" width="160" height="36" loading="eager">
+          <span>Card Vault</span>
+        </a>
+        <nav class="flex flex-wrap items-center gap-3 text-sm">
+          {% if user.is_authenticated %}
+            <span class="rounded-full bg-slate-800 px-3 py-1 text-xs text-slate-300">Role: {{ user.role }}</span>
+            {% if user.role == 'VIEWER' %}
+              <a class="text-slate-300 hover:text-white" href="{% url 'vault:cards' %}">My cards</a>
+              <a class="text-slate-300 hover:text-white" href="{% url 'vault:add_card' %}">Add card</a>
+            {% elif user.role == 'STAFF' %}
+              <a class="text-slate-300 hover:text-white" href="{% url 'vault:customers' %}">Customers</a>
+              <a class="text-slate-300 hover:text-white" href="{% url 'vault:cards' %}">Cards (masked)</a>
+              <a class="text-slate-300 hover:text-white" href="{% url 'vault:add_card' %}">Add card</a>
+            {% elif user.role == 'ADMIN' %}
+              <a class="text-slate-300 hover:text-white" href="{% url 'vault:admin_dashboard' %}">Admin</a>
+              <a class="text-slate-300 hover:text-white" href="{% url 'vault:cards' %}">Cards (masked)</a>
+              <a class="text-slate-300 hover:text-white" href="{% url 'vault:add_card' %}">Add card</a>
+              <a class="text-slate-300 hover:text-white" href="{% url 'vault:customers' %}">Customers</a>
+              <a class="text-slate-300 hover:text-white" href="{% url 'accounts:manage_users' %}">Users</a>
+            {% endif %}
+            <a class="text-slate-400 hover:text-white" href="{% url 'accounts:logout' %}">Logout</a>
+          {% else %}
+            <a class="text-slate-300 hover:text-white" href="{% url 'accounts:login' %}">Login</a>
+            <a class="text-slate-300 hover:text-white" href="{% url 'accounts:signup' %}">Sign up</a>
+            <a class="text-sky-400 hover:text-sky-300" href="{% url 'accounts:admin_login' %}">Admin login</a>
+          {% endif %}
+        </nav>
+      </div>
+    </header>
+
+    {% if messages %}
+      <div class="mx-auto w-full max-w-6xl px-4 pt-4 space-y-2">
+        {% for message in messages %}
+          <div class="rounded-lg border px-4 py-3 text-sm {% if message.tags == 'error' %}border-red-500/50 bg-red-950/40 text-red-200{% elif message.tags == 'success' %}border-emerald-500/50 bg-emerald-950/40 text-emerald-200{% else %}border-slate-600 bg-slate-900 text-slate-200{% endif %}">
+            {{ message }}
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    <main class="mx-auto flex w-full max-w-6xl flex-1 flex-col px-4 py-8">
+      {% block content %}{% endblock %}
+    </main>
+
+    <footer class="border-t border-slate-800 py-6 text-center text-xs text-slate-500">
+      Encrypted storage · Role-based masking · Django
+    </footer>
+  </div>
+</body>
+</html>
